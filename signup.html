@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Créer un compte</title>
+</head>
+<body>
+<h1>Créer un compte</h1>
+<input id="username" placeholder="Nom d'utilisateur">
+<input id="password" type="password" placeholder="Mot de passe">
+<button id="signupBtn">Créer</button>
+<p id="signupMessage"></p>
+
+<script>
+document.getElementById("signupBtn").addEventListener("click", () => {
+  const username = document.getElementById("username").value.trim();
+  const password = document.getElementById("password").value;
+  if(!username || !password){ alert("Remplissez tous les champs"); return; }
+
+  let comptes = JSON.parse(localStorage.getItem("comptes")) || {};
+  if(comptes[username]){ alert("Nom d'utilisateur déjà pris"); return; }
+
+  // ID unique
+  let nextID = parseInt(localStorage.getItem("nextID")) || 1;
+
+  comptes[username] = { password, role: "MEMBRE", userID: nextID };
+  localStorage.setItem("comptes", JSON.stringify(comptes));
+  localStorage.setItem("nextID", nextID + 1);
+  localStorage.setItem("currentUser", username);
+
+  alert("Compte créé ! Vous êtes connecté.");
+  window.location.href = "index.html";
+});
+</script>
+</body>
+</html>

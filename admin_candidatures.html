@@ -1,0 +1,118 @@
+<<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin - Candidatures complètes</title>
+<link rel="stylesheet" href="style.css">
+<style>
+body { background-color: #ffe6f0; font-family: Arial, sans-serif; color: #000; }
+.container { max-width: 1200px; margin: auto; padding: 20px; background-color: #fff0f5; border-radius: 10px; }
+h1 { color: #d63384; }
+.candCard { border: 1px solid #d63384; border-radius: 8px; padding: 15px; margin-bottom: 15px; background-color: #fff0f5; }
+.candCard h2 { margin: 5px 0; color: #a83260; }
+.candCard p, .candCard pre { margin: 3px 0; }
+.candCard button { margin-right: 5px; padding: 5px 10px; border-radius: 5px; border: none; background-color: #d63384; color: white; cursor: pointer; }
+.candCard button:hover { background-color: #a83260; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Candidatures en attente - Tous les détails</h1>
+  <div id="candidaturesList"></div>
+</div>
+
+<script>
+// Vérification rôle STAFF/FONDA
+const currentUser = localStorage.getItem("currentUser");
+const comptes = JSON.parse(localStorage.getItem("comptes")) || {};
+const staffData = comptes[currentUser];
+if(!["STAFF","FONDA"].includes(staffData.role)){
+  alert("Accès refusé !");
+  window.location.href = "index.html";
+}
+
+// Affichage de toutes les candidatures
+function afficherCandidatures() {
+  const list = document.getElementById("candidaturesList");
+  const candidatures = JSON.parse(localStorage.getItem("candidatures")) || [];
+  list.innerHTML = "";
+  const enAttente = candidatures.filter(c => c.status === "En attente");
+  if(enAttente.length === 0){ list.textContent = "Aucune candidature en attente."; return; }
+
+  enAttente.forEach((cand,index)=>{
+    const card = document.createElement("div");
+    card.className = "candCard";
+
+    let dispoText = "";
+    for(let j in cand.disponibilites){
+      if(cand.disponibilites[j].length>0){
+        dispoText += `${j}: ${cand.disponibilites[j].join(", ")}\n`;
+      }
+    }
+
+    card.innerHTML = `
+      <h2>${cand.prenomHRP} (${cand.username}) - ID: ${cand.idUnique}</h2>
+      
+      <h3>HRP</h3>
+      <p>Prénom HRP: ${cand.prenomHRP}</p>
+      <p>Age HRP: ${cand.ageHRP}</p>
+      <p>ID Discord: ${cand.idDiscord}</p>
+      <p>Pseudo Discord: ${cand.pseudoDiscord}</p>
+
+      <h3>RP</h3>
+      <p>Prénom + Nom RP: ${cand.prenomNomRP}</p>
+      <p>Date de naissance RP: ${cand.dateNaissanceRP}</p>
+      <p>Sexe RP: ${cand.sexeRP}</p>
+      <p>Lieu de naissance RP: ${cand.lieuNaissanceRP}</p>
+      <p>Téléphone RP: ${cand.telephoneRP}</p>
+      <p>RIB RP: ${cand.ribRP}</p>
+
+      <h3>Disponibilités</h3>
+      <pre>${dispoText}</pre>
+
+      <h3>Présentation / Diplôme / Motivation / Permis / Conclusion</h3>
+      <p>Présentation: ${cand.presentationRP}</p>
+      <p>Diplôme: ${cand.diplomeRP}</p>
+      <p>Motivation: ${cand.motivation}</p>
+      <p>Permis: ${cand.permis.join(", ")}</p>
+      <p>Conclusion: ${cand.conclusion}</p>
+
+      <p><strong>Status:</strong> ${cand.status}</p>
+      <button class="acceptBtn" data-index="${index}">Accepter</button>
+      <button class="rejectBtn" data-index="${index}">Refuser</button>
+    `;
+
+    list.appendChild(card);
+  });
+
+  // Gestion des boutons Accepter / Refuser
+  document.querySelectorAll(".acceptBtn").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const i = btn.getAttribute("data-index");
+      let candidatures = JSON.parse(localStorage.getItem("candidatures")) || [];
+      const enAttente = candidatures.filter(c=>c.status==="En attente");
+      enAttente[i].status = "Accepté";
+      const updated = candidatures.map(c=>c.idUnique===enAttente[i].idUnique?enAttente[i]:c);
+      localStorage.setItem("candidatures", JSON.stringify(updated));
+      afficherCandidatures();
+    });
+  });
+
+  document.querySelectorAll(".rejectBtn").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const i = btn.getAttribute("data-index");
+      let candidatures = JSON.parse(localStorage.getItem("candidatures")) || [];
+      const enAttente = candidatures.filter(c=>c.status==="En attente");
+      enAttente[i].status = "Refusé";
+      const updated = candidatures.map(c=>c.idUnique===enAttente[i].idUnique?enAttente[i]:c);
+      localStorage.setItem("candidatures", JSON.stringify(updated));
+      afficherCandidatures();
+    });
+  });
+}
+
+afficherCandidatures();
+</script>
+</body>
+</html>

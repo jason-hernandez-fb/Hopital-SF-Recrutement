@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hôpital SF - Accueil</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Bienvenue sur le site de recrutement Hôpital SF</h1>
+  </header>
+
+  <main>
+    <p class="role-id">Votre rôle et ID unique : <span id="roleDisplay"></span></p>
+
+    <nav class="menu" id="menu">
+      <!-- Le menu sera généré dynamiquement -->
+    </nav>
+  </main>
+</div>
+
+<script>
+const menu = document.getElementById("menu");
+const currentUser = localStorage.getItem("currentUser");
+
+if(currentUser){
+  // Utilisateur connecté
+  const comptes = JSON.parse(localStorage.getItem("comptes")) || {};
+  const userData = comptes[currentUser];
+
+  document.getElementById("roleDisplay").textContent = `${userData.role} (ID: ${userData.userID})`;
+
+  // Liens pour utilisateur connecté
+  menu.innerHTML = `
+    <a href="roles.html">Changer de rôle</a>
+    <a href="candidature.html">Candidature</a>
+    ${["FONDA","STAFF"].includes(userData.role) ? '<a href="admin.html">Admin</a>' : ''}
+    <a href="#" id="logout">Se déconnecter</a>
+  `;
+
+  // Déconnexion
+  document.getElementById("logout").addEventListener("click", () => {
+    localStorage.removeItem("currentUser");
+    window.location.reload();
+  });
+
+} else {
+  // Utilisateur non connecté
+  menu.innerHTML = `
+    <a href="signup.html">Créer un compte</a>
+    <a href="login.html">Se connecter</a>
+  `;
+}
+</script>
+</body>
+</html>

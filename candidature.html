@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Formulaire de candidature</title>
+<link rel="stylesheet" href="style.css">
+<style>
+body { background-color: #ffe6f0; color: #000; font-family: Arial, sans-serif; }
+.container { max-width: 1200px; margin: auto; padding: 20px; background-color: #fff0f5; border-radius: 10px; }
+h1, h2 { color: #d63384; }
+#dispoContainer table { border-collapse: collapse; width: 100%; margin-bottom: 20px; }
+#dispoContainer th, #dispoContainer td { border: 1px solid #fff; padding: 5px; text-align: center; }
+input, select, textarea, button { display: block; margin-bottom: 10px; padding: 8px; width: 100%; border-radius: 5px; border: 1px solid #ccc; }
+button { background-color: #d63384; color: white; cursor: pointer; width: auto; }
+button:hover { background-color: #a83260; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Formulaire de candidature</h1>
+  <p>Votre rôle : <span id="roleDisplayForm"></span></p>
+
+  <form id="candForm">
+    <h2>Informations HRP</h2>
+    <input type="text" id="prenomHRP" placeholder="Prénom (HRP)" required>
+    <input type="number" id="ageHRP" placeholder="Age (HRP)" required>
+    <input type="text" id="idDiscord" placeholder="ID Discord" required>
+    <input type="text" id="pseudoDiscord" placeholder="Pseudo Discord" required>
+    <input type="text" id="idUnique" placeholder="ID unique (auto)" readonly>
+
+    <h2>Informations RP</h2>
+    <input type="text" id="prenomNomRP" placeholder="Prénom + Nom (RP)" required>
+    <input type="text" id="dateNaissanceRP" placeholder="Date de naissance (RP, ../../....)" required>
+    <select id="sexeRP" required>
+      <option value="">--Sexe--</option>
+      <option value="Homme">Homme</option>
+      <option value="Femme">Femme</option>
+    </select>
+    <input type="text" id="lieuNaissanceRP" placeholder="Lieu de naissance (RP)" required>
+    <input type="text" id="telephoneRP" placeholder="Numéro de téléphone (RP)" required>
+    <input type="text" id="ribRP" placeholder="RIB (RP)" required>
+
+    <h2>Disponibilités</h2>
+    <div id="dispoContainer"></div>
+
+    <h2>Informations complémentaires</h2>
+    <textarea id="presentationRP" placeholder="Présentation (RP)" required></textarea>
+    <input type="text" id="diplomeRP" placeholder="Diplôme (RP)" required>
+    <textarea id="motivation" placeholder="Motivation" required></textarea>
+
+    <h2>Permis</h2>
+    <label><input type="checkbox" name="permis" value="Voiture"> Permis voiture</label>
+    <label><input type="checkbox" name="permis" value="Moto"> Permis moto</label>
+    <label><input type="checkbox" name="permis" value="Poids lourd"> Permis poids lourd</label>
+
+    <h2>Conclusion</h2>
+    <textarea id="conclusion" placeholder="Conclusion" required></textarea>
+
+    <button type="submit">Envoyer la candidature</button>
+  </form>
+  <p id="candMessage"></p>
+</div>
+
+<script src="roleDisplay.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const currentUser = localStorage.getItem("currentUser");
+  if(!currentUser){ window.location.href = "login.html"; return; }
+
+  const comptes = JSON.parse(localStorage.getItem("comptes")) || {};
+  const userData = comptes[currentUser];
+
+  document.getElementById("roleDisplayForm").textContent = `${userData.role} (ID: ${userData.userID})`;
+  document.getElementById("idUnique").value = userData.userID;
+
+  // Grille disponibilités
+  const jours = ["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
+  const heures = Array.from({length: 24}, (_,i) => i + "h");
+  const dispoContainer = document.getElementById("dispoContainer");
+  const table = document.createElement("table");
+  const thead = document.createElement("thead");
+  const headRow = document.createElement("tr");
+  headRow.appendChild(document.createElement("th"));
+  jours.forEach(jour => { const th = document.createElement("th"); th.textContent = jour; headRow.appendChild(th); });
+  thead.appendChild(headRow);
+  table.appendChild(thead);
+  const tbody = document.createElement("tbody");
+  heures.forEach(h => {
+    const tr = document.createElement("tr");
+    const tdHeure = document.createElement("td"); tdHeure.textContent = h; tr.appendChild(tdHeure);
+    jours.forEach(jour => { const td = document.createElement("td"); const cb = document.createElement("input"); cb.type="checkbox"; cb.name=`dispo-${jour}`; cb.value=h; td.appendChild(cb); tr.appendChild(td); });
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);
+  dispoContainer.appendChild(table);
+
+  // Soumission formulaire
+  document.getElementById("candForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const disponibilites = {};
+    jours.forEach(jour => { disponibilites[jour] = Array.from(document.getElementsByName(`dispo-${jour}`)).filter(cb=>cb.checked).map(cb=>cb.value); });
+    const permis = Array.from(document.getElementsByName("permis")).filter(cb=>cb.checked).map(cb=>cb.value);
+
+    const candidatures = JSON.parse(localStorage.getItem("candidatures")) || [];
+    candidatures.push({
+      username: currentUser,
+      prenomHRP: document.getElementById("prenomHRP").value.trim(),
+      ageHRP: document.getElementById("ageHRP").value.trim(),
+      idDiscord: document.getElementById("idDiscord").value.trim(),
+      pseudoDiscord: document.getElementById("pseudoDiscord").value.trim(),
+      idUnique: userData.userID,
+      prenomNomRP: document.getElementById("prenomNomRP").value.trim(),
+      dateNaissanceRP: document.getElementById("dateNaissanceRP").value.trim(),
+      sexeRP: document.getElementById("sexeRP").value,
+      lieuNaissanceRP: document.getElementById("lieuNaissanceRP").value.trim(),
+      telephoneRP: document.getElementById("telephoneRP").value.trim(),
+      ribRP: document.getElementById("ribRP").value.trim(),
+      disponibilites,
+      presentationRP: document.getElementById("presentationRP").value.trim(),
+      diplomeRP: document.getElementById("diplomeRP").value.trim(),
+      motivation: document.getElementById("motivation").value.trim(),
+      permis,
+      conclusion: document.getElementById("conclusion").value.trim(),
+      status: "En attente"
+    });
+    localStorage.setItem("candidatures", JSON.stringify(candidatures));
+    document.getElementById("candMessage").textContent = "Candidature envoyée !";
+    document.getElementById("candForm").reset();
+    document.getElementById("idUnique").value = userData.userID;
+  });
+});
+</script>
+</body>
+</html>

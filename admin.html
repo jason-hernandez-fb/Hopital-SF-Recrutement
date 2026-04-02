@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel</title>
+<style>
+body { background-color: #ffe6f0; font-family: Arial, sans-serif; color: #000; }
+.container { max-width: 1200px; margin: auto; padding: 20px; background-color: #fff0f5; border-radius: 10px; }
+h1 { color: #d63384; }
+.menu { margin-bottom: 20px; }
+.menu button { margin-right: 10px; padding: 8px 15px; border: none; border-radius: 5px; cursor: pointer; background-color: #d63384; color: white; }
+.menu button:hover { background-color: #a83260; }
+.section { display: none; margin-top: 20px; }
+.candCard { border: 1px solid #d63384; border-radius: 8px; padding: 10px; margin-bottom: 15px; background-color: #fff0f5; }
+.candCard h2 { margin: 5px 0; color: #a83260; }
+.candCard p, .candCard pre { margin: 3px 0; }
+.candCard button { margin-right: 5px; padding: 5px 10px; border-radius: 5px; border: none; background-color: #d63384; color: white; cursor: pointer; }
+.candCard button:hover { background-color: #a83260; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Panel Admin</h1>
+  <p>Connecté en tant que : <span id="currentStaff"></span></p>
+
+  <div class="menu">
+    <button id="gestionRolesBtn">Gestion des rôles</button>
+    <button id="candidaturesBtn">Candidatures en attente</button>
+  </div>
+
+  <!-- Gestion des rôles -->
+  <div id="gestionRoles" class="section">
+    <h2>Modifier le rôle d'un membre</h2>
+    <select id="membreSelect"></select>
+    <select id="roleSelect">
+      <option value="MEMBRE">MEMBRE</option>
+      <option value="STAFF">STAFF</option>
+      <option value="FONDA">FONDA</option>
+    </select>
+    <button id="changerRoleBtn">Changer le rôle</button>
+  </div>
+
+  <!-- Candidatures -->
+  <div id="candidaturesSection" class="section">
+    <h2>Candidatures en attente - Tous les détails</h2>
+    <div id="candidaturesList"></div>
+  </div>
+</div>
+
+<script>
+// Vérification rôle STAFF/FONDA
+const currentUser = localStorage.getItem("currentUser");
+const comptes = JSON.parse(localStorage.getItem("comptes")) || {};
+const staffData = comptes[currentUser];
+if(!["STAFF","FONDA"].includes(staffData.role)){
+  alert("Accès refusé !");
+  window.location.href = "index.html";
+}
+document.getElementById("currentStaff").textContent = `${currentUser} (${staffData.role}, ID: ${staffData.userID})`;
+
+// Menu
+const gestionRolesBtn = document.getElementById("gestionRolesBtn");
+const candidaturesBtn = document.getElementById("candidaturesBtn");
+const gestionRolesDiv = document.getElementById("gestionRoles");
+const candidaturesDiv = document.getElementById("candidaturesSection");
+
+gestionRolesBtn.addEventListener("click", ()=>{
+  gestionRolesDiv.style.display="block";
+  candidaturesDiv.style.display="none";
+});
+candidaturesBtn.addEventListener("click", ()=>{
+  gestionRolesDiv.style.display="none";
+  candidaturesDiv.style.display="block";
+  afficherCandidatures();
+});
+
+// Gestion des rôles
+const membreSelect = document.getElementById("membreSelect");
+const roleSelect = document.getElementById("roleSelect");
+
+function remplirMembres(){
+  membreSelect.innerHTML="";
+  Object.keys(comptes).forEach(user=>{
+    if(user!==currentUser){
+      const opt = document.createElement("option");
+      opt.value=user;
+      opt.textContent=`${user} (Role: ${comptes[user].role})`;
+      membreSelect.appendChild(opt);
+    }
+  });
+}
+remplirMembres();
+
+document.getElementById("changerRoleBtn").addEventListener("click", ()=>{
+  const user = membreSelect.value;
+  const nouveauRole = roleSelect.value;
+  comptes[user].role = nouveauRole;
+  localStorage.setItem("comptes", JSON.stringify(comptes));
+  alert(`Rôle de ${user} changé en ${nouveauRole}`);
+  remplirMembres();
+});
+
+// Candidatures complètes
+function afficherCandidatures() {
+  const list = document.getElementById("candidaturesList");
+  const candidatures = JSON.parse(localStorage.getItem("candidatures")) || [];
+  list.innerHTML = "";
+  const enAttente = candidatures.filter(c => c.status === "En attente");
+  if(enAttente.length === 0){ list.textContent = "Aucune candidature en attente."; return; }
+
+  enAttente.forEach((cand,index)=>{
+    const card = document.createElement("div");
+    card.className = "candCard";
+
+    let dispoText = "";
+    for(let j in cand.disponibilites){
+      if(cand.disponibilites[j].length>0){
+        dispoText += `${j}: ${cand.disponibilites[j].join(", ")}\n`;
+      }
+    }
+
+    card.innerHTML = `
+      <h2>${cand.prenomHRP} (${cand.username}) - ID: ${cand.idUnique}</h2>
+      
+      <h3>HRP</h3>
+      <p>Prénom HRP: ${cand.prenomHRP}</p>
+      <p>Age HRP: ${cand.ageHRP}</p>
+      <p>ID Discord: ${cand.idDiscord}</p>
+      <p>Pseudo Discord: ${cand.pseudoDiscord}</p>
+
+      <h3>RP</h3>
+      <p>Prénom + Nom RP: ${cand.prenomNomRP}</p>
+      <p>Date de naissance RP: ${cand.dateNaissanceRP}</p>
+      <p>Sexe RP: ${cand.sexeRP}</p>
+      <p>Lieu de naissance RP: ${cand.lieuNaissanceRP}</p>
+      <p>Téléphone RP: ${cand.telephoneRP}</p>
+      <p>RIB RP: ${cand.ribRP}</p>
+
+      <h3>Disponibilités</h3>
+      <pre>${dispoText}</pre>
+
+      <h3>Présentation / Diplôme / Motivation / Permis / Conclusion</h3>
+      <p>Présentation: ${cand.presentationRP}</p>
+      <p>Diplôme: ${cand.diplomeRP}</p>
+      <p>Motivation: ${cand.motivation}</p>
+      <p>Permis: ${cand.permis.join(", ")}</p>
+      <p>Conclusion: ${cand.conclusion}</p>
+
+      <p><strong>Status:</strong> ${cand.status}</p>
+      <button class="acceptBtn" data-index="${index}">Accepter</button>
+      <button class="rejectBtn" data-index="${index}">Refuser</button>
+    `;
+    list.appendChild(card);
+  });
+
+  // Accepter / Refuser
+  document.querySelectorAll(".acceptBtn").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const i = btn.getAttribute("data-index");
+      let candidatures = JSON.parse(localStorage.getItem("candidatures")) || [];
+      const enAttente = candidatures.filter(c=>c.status==="En attente");
+      enAttente[i].status = "Accepté";
+      const updated = candidatures.map(c=>c.idUnique===enAttente[i].idUnique?enAttente[i]:c);
+      localStorage.setItem("candidatures", JSON.stringify(updated));
+      afficherCandidatures();
+    });
+  });
+
+  document.querySelectorAll(".rejectBtn").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const i = btn.getAttribute("data-index");
+      let candidatures = JSON.parse(localStorage.getItem("candidatures")) || [];
+      const enAttente = candidatures.filter(c=>c.status==="En attente");
+      enAttente[i].status = "Refusé";
+      const updated = candidatures.map(c=>c.idUnique===enAttente[i].idUnique?enAttente[i]:c);
+      localStorage.setItem("candidatures", JSON.stringify(updated));
+      afficherCandidatures();
+    });
+  });
+}
+</script>
+</body>
+</html>

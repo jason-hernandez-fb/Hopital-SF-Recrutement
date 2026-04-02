@@ -1,0 +1,75 @@
+body {
+  font-family: Arial, sans-serif;
+  background: linear-gradient(to bottom, #ffdde1, #ffe0f0); /* rose clair */
+  color: #fff;
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+}
+
+/* Conteneur central */
+.container {
+  max-width: 800px;
+  margin: 50px auto;
+  background: rgba(255,255,255,0.1); /* léger transparent blanc */
+  padding: 30px;
+  border-radius: 15px;
+  box-shadow: 0 0 15px rgba(0,0,0,0.2);
+  text-align: center;
+}
+
+/* Header */
+header h1 {
+  margin-bottom: 20px;
+  font-size: 2em;
+  text-shadow: 2px 2px #00000020;
+}
+
+/* Rôle et ID */
+.role-id {
+  font-size: 1.2em;
+  margin: 20px 0;
+  font-weight: bold;
+  color: #ffffff;
+  text-shadow: 1px 1px #00000030;
+}
+
+/* Menu de navigation */
+.menu a {
+  display: inline-block;
+  margin: 10px 15px;
+  padding: 10px 20px;
+  text-decoration: none;
+  color: #fff;
+  background: #ad4675; /* rose moyen pour les boutons */
+  border-radius: 8px;
+  transition: 0.3s;
+}
+
+.menu a:hover {
+  background: #ffb0d6; /* rose plus clair au survol */
+  transform: translateY(-2px);
+}<head>
+
+<meta charset="UTF-8">
+<title>Candidature</title>
+
+<style>
+
+/* Agrandir les cases à cocher */
+input[type="checkbox"] {
+  width: 200px;
+  height: 200px;
+  transform: scale(1.5);
+  margin-right: 50px;
+  cursor: pointer;
+}
+
+/* Texte plus lisible */
+label {
+  font-size: 18px;
+  display: inline-block;
+  margin: 5px;
+}
+
+</style>

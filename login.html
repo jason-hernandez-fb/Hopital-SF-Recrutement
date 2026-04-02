@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Connexion</title>
+</head>
+<body>
+<h1>Connexion</h1>
+<input id="username" placeholder="Nom d'utilisateur">
+<input id="password" type="password" placeholder="Mot de passe">
+<button id="loginBtn">Se connecter</button>
+<p id="loginMessage"></p>
+
+<script>
+document.getElementById("loginBtn").addEventListener("click", () => {
+  const username = document.getElementById("username").value.trim();
+  const password = document.getElementById("password").value;
+
+  let comptes = JSON.parse(localStorage.getItem("comptes")) || {};
+  if(comptes[username] && comptes[username].password === password){
+    localStorage.setItem("currentUser", username);
+    alert("Connexion réussie !");
+    window.location.href = "index.html";
+  } else alert("Nom ou mot de passe incorrect");
+});
+</script>
+</body>
+</html>
